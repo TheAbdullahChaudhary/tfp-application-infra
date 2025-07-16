@@ -1,3 +1,6 @@
+# Terraform lock file
+.terraform.lock.hcl
+
 # Terraform state files
 *.tfstate
 *.tfstate.backup
