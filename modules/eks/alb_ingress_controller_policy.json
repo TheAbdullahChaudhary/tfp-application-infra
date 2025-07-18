@@ -52,7 +52,10 @@
                 "elasticloadbalancing:SetWebAcl",
                 "elasticloadbalancing:CreateListener",
                 "elasticloadbalancing:CreateRule",
-                "elasticloadbalancing:CreateTargetGroup"
+                "elasticloadbalancing:CreateTargetGroup",
+                "acm:DescribeCertificate",
+                "acm:ListCertificates",
+                "acm:GetCertificate"
             ],
             "Resource": "*"
         }

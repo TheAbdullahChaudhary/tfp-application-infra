@@ -53,6 +53,70 @@ resource "aws_eks_addon" "ebs_csi" {
   service_account_role_arn = aws_iam_role.ebs_csi_driver.arn
 }
 
+# --- EFS CSI Driver IAM Policy ---
+resource "aws_iam_policy" "efs_csi_driver" {
+  name        = "AmazonEFSCSIDriverPolicy"
+  description = "IAM policy for EFS CSI Driver"
+  policy      = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "elasticfilesystem:DescribeAccessPoints",
+          "elasticfilesystem:DescribeFileSystems",
+          "elasticfilesystem:DescribeMountTargets",
+          "ec2:DescribeAvailabilityZones"
+        ],
+        Resource = "*"
+      },
+      {
+        Effect = "Allow",
+        Action = [
+          "elasticfilesystem:CreateAccessPoint"
+        ],
+        Resource = "*"
+      },
+      {
+        Effect = "Allow",
+        Action = [
+          "elasticfilesystem:DeleteAccessPoint"
+        ],
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+# --- EFS CSI Driver Service Account IAM Role ---
+resource "aws_iam_role" "efs_csi_driver" {
+  name = "AmazonEKS_EFS_CSI_DriverRole"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Action = "sts:AssumeRoleWithWebIdentity",
+        Effect = "Allow",
+        Principal = {
+          Federated = aws_iam_openid_connect_provider.eks.arn
+        },
+        Condition = {
+          StringEquals = {
+            "${replace(aws_iam_openid_connect_provider.eks.url, "https://", "")}:sub" = "system:serviceaccount:kube-system:efs-csi-controller-sa",
+            "${replace(aws_iam_openid_connect_provider.eks.url, "https://", "")}:aud" = "sts.amazonaws.com"
+          }
+        }
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "efs_csi_driver" {
+  policy_arn = aws_iam_policy.efs_csi_driver.arn
+  role       = aws_iam_role.efs_csi_driver.name
+}
+
 resource "aws_iam_role" "eks_cluster" {
   name = "${var.cluster_name}-eks-cluster-role"
 
@@ -116,13 +180,6 @@ resource "aws_iam_role_policy_attachment" "alb_ingress_controller" {
   policy_arn = aws_iam_policy.alb_ingress_controller.arn
 }
 
-# --- AWS Load Balancer Controller IAM Policy ---
-resource "aws_iam_policy" "aws_load_balancer_controller" {
-  name        = "AWSLoadBalancerControllerIAMPolicy"
-  description = "IAM policy for AWS Load Balancer Controller"
-  policy      = file("${path.module}/alb_ingress_controller_policy.json")
-}
-
 # --- AWS Load Balancer Controller Service Account IAM Role ---
 resource "aws_iam_role" "aws_load_balancer_controller" {
   name = "AmazonEKSLoadBalancerControllerRole"
@@ -148,7 +205,7 @@ resource "aws_iam_role" "aws_load_balancer_controller" {
 }
 
 resource "aws_iam_role_policy_attachment" "aws_load_balancer_controller" {
-  policy_arn = aws_iam_policy.aws_load_balancer_controller.arn
+  policy_arn = aws_iam_policy.alb_ingress_controller.arn
   role       = aws_iam_role.aws_load_balancer_controller.name
 }
 
