@@ -169,6 +169,58 @@ resource "aws_iam_role_policy_attachment" "AmazonEC2ContainerRegistryReadOnly" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+# --- ECR Policy for Full Access ---
+resource "aws_iam_policy" "ecr_full_access" {
+  name        = "ECRFullAccessPolicy"
+  description = "Policy for full ECR access (read and write)"
+  policy      = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Effect = "Allow",
+        Action = [
+          "ecr:GetAuthorizationToken",
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:BatchGetImage",
+          "ecr:PutImage",
+          "ecr:InitiateLayerUpload",
+          "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload",
+          "ecr:BatchDeleteImage",
+          "ecr:CreateRepository",
+          "ecr:DeleteRepository",
+          "ecr:DescribeRepositories",
+          "ecr:ListRepositories",
+          "ecr:ListImages",
+          "ecr:DescribeImages",
+          "ecr:GetLifecyclePolicy",
+          "ecr:PutLifecyclePolicy",
+          "ecr:DeleteLifecyclePolicy",
+          "ecr:GetLifecyclePolicyPreview",
+          "ecr:ListTagsForResource",
+          "ecr:TagResource",
+          "ecr:UntagResource",
+          "ecr:DescribeImageScanFindings",
+          "ecr:StartImageScan",
+          "ecr:BatchImportUpstreamImage",
+          "ecr:GetRegistryPolicy",
+          "ecr:PutRegistryPolicy",
+          "ecr:DeleteRegistryPolicy",
+          "ecr:GetRegistryScanningConfiguration",
+          "ecr:PutRegistryScanningConfiguration"
+        ],
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "ecr_full_access" {
+  role       = aws_iam_role.eks_node_group.name
+  policy_arn = aws_iam_policy.ecr_full_access.arn
+}
+
 resource "aws_iam_policy" "alb_ingress_controller" {
   name        = "ALBIngressControllerPolicy"
   description = "Policy for ALB Ingress Controller"

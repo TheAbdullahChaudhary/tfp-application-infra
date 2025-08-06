@@ -46,3 +46,45 @@ variable "node_instance_name_prefix" {
   default     = "tfp-eks"
 }
 
+variable "agent_node_group_name" {
+  description = "EKS agent node group name"
+  type        = string
+  default     = "jenkins-agent-node-group"
+}
+
+variable "agent_desired_size" {
+  description = "Desired number of agent nodes"
+  type        = number
+  default     = 1
+}
+
+variable "agent_max_size" {
+  description = "Maximum number of agent nodes"
+  type        = number
+  default     = 3
+}
+
+variable "agent_min_size" {
+  description = "Minimum number of agent nodes"
+  type        = number
+  default     = 1
+}
+
+variable "agent_instance_type" {
+  description = "EC2 instance type for agent nodes (used in launch template)"
+  type        = string
+  default     = "t2.medium"
+}
+
+variable "agent_capacity_type" {
+  description = "Capacity type for agent node group (ON_DEMAND or SPOT)"
+  type        = string
+  default     = "SPOT"
+}
+
+variable "agent_node_instance_name_prefix" {
+  description = "Prefix for EC2 instance Name tag in the agent node group (used with custom launch template)"
+  type        = string
+  default     = "jenkins-agent"
+}
+
